@@ -1,21 +1,19 @@
-import { signal } from "@preact/signals";
+import { useEffect, useState } from "preact/hooks";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import Card from "../../components/Card";
+import { fetchResume } from "../../resume";
 import "./style.css";
 
-const markdownSignal = signal("");
-fetch("https://raw.githubusercontent.com/TheJolman/resume/main/resume.md")
-  .then((response) => response.text())
-  .then((text) => {
-    markdownSignal.value = text;
-  })
-  .catch((error) => console.error(`Failed to fetch resume source: ${error}`));
-
 export default function Resume() {
-  if (!markdownSignal.value) {
-    return <p className="m-5">Fetching my most recent resume...</p>;
-  }
+  const [markdown, setMarkdown] = useState<string>(
+    import.meta.env.RESUME_SNAPSHOT,
+  );
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    fetchResume().then(setMarkdown, () => setFailed(true));
+  }, []);
 
   return (
     <div className="max-w-3xl mx-auto flex flex-col items-center my-8 gap-4">
@@ -30,13 +28,21 @@ export default function Resume() {
           Open as PDF
         </a>
       </div>
-      <main className="resume-container w-full">
-        <Card>
-          <ReactMarkdown remarkPlugins={[remarkGfm]}>
-            {markdownSignal.value}
-          </ReactMarkdown>
-        </Card>
-      </main>
+      {markdown ? (
+        <div className="resume-container w-full">
+          <Card>
+            <ReactMarkdown remarkPlugins={[remarkGfm]}>
+              {markdown}
+            </ReactMarkdown>
+          </Card>
+        </div>
+      ) : (
+        <p>
+          {failed
+            ? "Résumé text unavailable. Please open the PDF above."
+            : "Fetching my most recent resume..."}
+        </p>
+      )}
     </div>
   );
 }

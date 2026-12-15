@@ -10,6 +10,7 @@ import {
 } from "preact-iso";
 import { Footer } from "./components/Footer";
 import { Navbar } from "./components/Navbar";
+import { Metadata, pageHead } from "./metadata";
 import { ThemeProvider } from "./providers/theme-provider";
 import "./style.css";
 
@@ -30,6 +31,7 @@ function ExternalRedirect({ to }: { to: string }) {
 export function App() {
   return (
     <LocationProvider>
+      <Metadata />
       <ThemeProvider>
         <ErrorBoundary>
           <div className="flex min-h-screen flex-col text-base-content">
@@ -58,8 +60,12 @@ export function App() {
   );
 }
 
-hydrate(<App />);
+if (typeof document !== "undefined") {
+  const root = document.getElementById("app");
+  if (root) hydrate(<App />, root);
+}
 
-// export async function prerender(data) {
-//   return await ssr(<App {...data} />);
-// }
+export async function prerender({ url }: { url: string }) {
+  const { html, links } = await ssr(<App />);
+  return { html, links, head: pageHead(url) };
+}
