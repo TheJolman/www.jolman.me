@@ -1,16 +1,6 @@
-import { signal } from "@preact/signals";
-import asciiArt from "../../assets/cat_box.txt";
+import asciiArt from "../../assets/cat_box.txt?raw";
 import Card from "../../components/Card";
 import "./style.css";
-
-const artSignal = signal("");
-
-fetch(asciiArt)
-  .then((response) => response.text())
-  .then((data) => {
-    artSignal.value = data;
-  })
-  .catch((error) => console.error("Could not fetch homepage art:", error));
 
 export default function Home() {
   return (
@@ -23,7 +13,7 @@ export default function Home() {
           <br />
           <div className="px-4 sm:px-10 overflow-x-auto">
             <pre>
-              <code>{artSignal}</code>
+              <code>{asciiArt}</code>
             </pre>
           </div>
           <pre data-prefix="❯">
@@ -36,9 +26,9 @@ export default function Home() {
           </h1>
           <Card>
             <p>
-              I'm an open-source developer, and I currently work for Lyntris as an RF Tester and
-              automation developer. I'm also a graduate student at CSU, Fullerton and part of
-              leadership for their ACM chapter.
+              I'm an open-source developer, and I currently work for Lyntris as
+              an RF Tester and automation developer. I'm also a graduate student
+              at CSU, Fullerton and part of leadership for their ACM chapter.
             </p>
           </Card>
         </div>
