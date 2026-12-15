@@ -21,3 +21,5 @@ Disallow: /
 
 User-agent: Bytespider
 Disallow: /
+
+Sitemap: https://www.jolman.me/sitemap.xml
