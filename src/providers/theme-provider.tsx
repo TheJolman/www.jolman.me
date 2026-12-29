@@ -1,5 +1,11 @@
 import { createContext } from "preact";
-import { useContext, useEffect, useMemo, useState } from "preact/hooks";
+import {
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useState,
+} from "preact/hooks";
 import { isValidTheme, THEMES, type Theme } from "../config/themes";
 
 const THEME_KEY = "vite-ui-theme";
@@ -13,10 +19,6 @@ const ThemeProviderContext = createContext<ThemeProviderState | undefined>(
   undefined,
 );
 
-function canUseDOM() {
-  return typeof window !== "undefined" && typeof document !== "undefined";
-}
-
 export function ThemeProvider({
   children,
   defaultTheme = "system",
@@ -26,34 +28,35 @@ export function ThemeProvider({
   defaultTheme?: Theme | "system";
   storageKey?: string;
 }) {
-  const [theme, setThemeState] = useState<Theme>(() => {
-    if (!canUseDOM()) {
-      return defaultTheme === "system" ? THEMES.light : (defaultTheme as Theme);
-    }
+  // Hydrate with the same theme used for the static markup.
+  const [preference, setThemeState] = useState<Theme | null>(null);
+  const theme =
+    preference ?? (defaultTheme === "system" ? THEMES.light : defaultTheme);
+
+  useLayoutEffect(() => {
+    let initial = defaultTheme;
     try {
-      const saved = localStorage.getItem(storageKey) as Theme | null;
-      if (saved && isValidTheme(saved)) return saved;
-      if (defaultTheme === "system") {
-        return window.matchMedia("(prefers-color-scheme: dark)").matches
+      const saved = localStorage.getItem(storageKey);
+      if (isValidTheme(saved)) initial = saved;
+    } catch {}
+    setThemeState(
+      initial === "system"
+        ? window.matchMedia("(prefers-color-scheme: dark)").matches
           ? THEMES.dark
-          : THEMES.light;
-      }
-      return defaultTheme as Theme;
-    } catch {
-      return defaultTheme === "system" ? THEMES.light : (defaultTheme as Theme);
-    }
-  });
+          : THEMES.light
+        : initial,
+    );
+  }, [defaultTheme, storageKey]);
 
   useEffect(() => {
-    if (!canUseDOM()) return;
+    if (!preference) return;
     document.documentElement.setAttribute("data-theme", theme);
     try {
       localStorage.setItem(storageKey, theme);
     } catch {}
-  }, [theme, storageKey]);
+  }, [preference, theme, storageKey]);
 
   useEffect(() => {
-    if (!canUseDOM()) return;
     const onStorage = (e: StorageEvent) => {
       if (e.key === storageKey && e.newValue && isValidTheme(e.newValue))
         setThemeState(e.newValue);

@@ -1,12 +1,14 @@
 {
   "bunVersion": "1.x",
   "framework": "vite",
-  "buildCommand": "bun run build",
+  "buildCommand": "bun run build && cp dist/404/index.html dist/404.html",
   "installCommand": "bun install",
-  "rewrites": [
+  "trailingSlash": false,
+  "redirects": [
     {
-      "source": "/(.*)",
-      "destination": "/"
+      "source": "/blog",
+      "destination": "https://jolman.leaflet.pub",
+      "permanent": true
     }
   ]
 }
